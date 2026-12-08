@@ -30,7 +30,11 @@
                 <telerik:RadMenuItem x:Name="ImprimirProducao" Header="Imprimir Ficha" Click="OnImprimirProducaoClick"/>
                 <telerik:RadMenuItem Header="Consultas">
                     <telerik:RadMenuItem Header="Furo" Click="OnFuroProducaoClick"/>
-                    <telerik:RadMenuItem Header="Apontamentos" Click="OnApontamentosProducaoClick"/>
+                    <telerik:RadMenuItem Header="Apontamentos">
+                        <telerik:RadMenuItem Header="Apontamentos Em Geral" Click="OnApontamentosProducaoClick"/>
+                        <telerik:RadMenuItem Header="SETOR_X_PLANILHA_CRUZADA" Click="OnSetorPlanilhaCruzadaClick"/>
+                        <telerik:RadMenuItem Header="SETOR_X_PLANILHA_CRUZADA_PERIODO" Click="OnSetorPlanilhaCruzadaPeriodoClick"/>
+                    </telerik:RadMenuItem>
                     <telerik:RadMenuItem Header="Setores" Click="OnSetoresProducaoClick"/>
                     <telerik:RadMenuItem Header="Funcioários">
                         <telerik:RadMenuItem x:Name="funcionarioControle" Header="Controle P.C.P" Click="OnControleFuncionarioPCP"/>

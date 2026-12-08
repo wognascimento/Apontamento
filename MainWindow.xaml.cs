@@ -53,8 +53,21 @@ namespace Apontamento
 
             using var workbook = new XLWorkbook();
             var worksheet = workbook.Worksheets.Add("Dados");
-            worksheet.Cell(1, 1).InsertTable(data, "Dados", true);
-            worksheet.Columns().AdjustToContents();
+            var propriedades = typeof(T).GetProperties(System.Reflection.BindingFlags.Public | System.Reflection.BindingFlags.Instance)
+                .Where(p => p.CanRead && p.GetIndexParameters().Length == 0).ToArray();
+            for (var c = 0; c < propriedades.Length; c++)
+                worksheet.Cell(1, c + 1).Value = propriedades[c].Name;
+            var linha = 2;
+            foreach (var item in data)
+            {
+                for (var c = 0; c < propriedades.Length; c++)
+                {
+                    var valor = propriedades[c].GetValue(item);
+                    if (valor != null && valor != DBNull.Value)
+                        worksheet.Cell(linha, c + 1).Value = XLCellValue.FromObject(valor);
+                }
+                linha++;
+            }
             workbook.SaveAs(filePath);
 
             OpenFile(filePath);
@@ -67,8 +80,7 @@ namespace Apontamento
 
             using var workbook = new XLWorkbook();
             var worksheet = workbook.Worksheets.Add("Dados");
-            worksheet.Cell(1, 1).InsertTable(dataTable, "Dados", true);
-            worksheet.Columns().AdjustToContents();
+            PreencherExcelSemFormato(worksheet, dataTable);
             workbook.SaveAs(filePath);
 
             OpenFile(filePath);
@@ -82,6 +94,16 @@ namespace Apontamento
             var dataTable = new DataTable();
             dataTable.Load(reader);
             return dataTable;
+        }
+
+        private static void PreencherExcelSemFormato(IXLWorksheet worksheet, DataTable dados)
+        {
+            for (var c = 0; c < dados.Columns.Count; c++)
+                worksheet.Cell(1, c + 1).Value = dados.Columns[c].Caption;
+            for (var r = 0; r < dados.Rows.Count; r++)
+                for (var c = 0; c < dados.Columns.Count; c++)
+                    if (dados.Rows[r][c] != DBNull.Value)
+                        worksheet.Cell(r + 2, c + 1).Value = XLCellValue.FromObject(dados.Rows[r][c]);
         }
 
         private static void OpenFile(string filePath)
@@ -361,6 +383,79 @@ namespace Apontamento
             {
                 Application.Current.Dispatcher.Invoke(() => { Mouse.OverrideCursor = null; });
                 MessageBox.Show(ex.Message);
+            }
+        }
+
+        private bool _exportandoSetorPlanilha;
+
+        private async void OnSetorPlanilhaCruzadaClick(object sender, Telerik.Windows.RadRoutedEventArgs e)
+        {
+            await ExportarSetorPlanilhaAsync();
+        }
+
+        private async void OnSetorPlanilhaCruzadaPeriodoClick(object sender, Telerik.Windows.RadRoutedEventArgs e)
+        {
+            if (_exportandoSetorPlanilha) return;
+            var inicio = new RadDatePicker { SelectedDate = new DateTime(DateTime.Today.Year, DateTime.Today.Month, 1) };
+            var fim = new RadDatePicker { SelectedDate = DateTime.Today };
+            var painel = new StackPanel { Margin = new Thickness(16) };
+            painel.Children.Add(new TextBlock { Text = "Data inicial" });
+            painel.Children.Add(inicio);
+            painel.Children.Add(new TextBlock { Text = "Data final", Margin = new Thickness(0, 12, 0, 0) });
+            painel.Children.Add(fim);
+            var confirmar = new RadButton { Content = "Exportar", Margin = new Thickness(0, 16, 0, 0), Padding = new Thickness(12, 6, 12, 6) };
+            painel.Children.Add(confirmar);
+            var janela = new Window
+            {
+                Title = "Setor x Planilha - Periodo", Owner = this,
+                WindowStartupLocation = WindowStartupLocation.CenterOwner,
+                Width = 330, SizeToContent = SizeToContent.Height, ResizeMode = ResizeMode.NoResize,
+                Content = painel, ShowInTaskbar = false
+            };
+            confirmar.Click += (_, _) =>
+            {
+                if (inicio.SelectedDate == null || fim.SelectedDate == null ||
+                    inicio.SelectedDate.Value.Date > fim.SelectedDate.Value.Date ||
+                    fim.SelectedDate.Value.Date == DateTime.MaxValue.Date)
+                {
+                    MessageBox.Show(janela, "Informe um periodo valido.", "Periodo");
+                    return;
+                }
+                janela.DialogResult = true;
+            };
+            if (janela.ShowDialog() == true)
+                await ExportarSetorPlanilhaAsync(inicio.SelectedDate!.Value.Date, fim.SelectedDate!.Value.Date);
+        }
+
+        private async Task ExportarSetorPlanilhaAsync(DateTime? inicio = null, DateTime? fim = null)
+        {
+            if (_exportandoSetorPlanilha) return;
+            _exportandoSetorPlanilha = true;
+            try
+            {
+                Mouse.OverrideCursor = Cursors.Wait;
+                var porPeriodo = inicio.HasValue;
+                using var dados = await QueryDataTableAsync(
+                    porPeriodo ? SetorPlanilhaCruzada.ConsultaPeriodo : SetorPlanilhaCruzada.Consulta,
+                    porPeriodo ? new { inicio = inicio!.Value, fimExclusivo = fim!.Value.AddDays(1) } : null);
+                using var cruzada = SetorPlanilhaCruzada.Montar(dados, porPeriodo);
+                var caminho = GetImpressosPath(porPeriodo
+                    ? $"SETOR_X_PLANILHA_CRUZADA_PERIODO_{inicio:yyyyMMdd}_{fim:yyyyMMdd}.xlsx"
+                    : "SETOR_X_PLANILHA_CRUZADA.xlsx");
+                using var workbook = new XLWorkbook();
+                var worksheet = workbook.Worksheets.Add("Dados");
+                PreencherExcelSemFormato(worksheet, cruzada);
+                workbook.SaveAs(caminho);
+                OpenFile(caminho);
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show(ex.Message, "Setor x Planilha");
+            }
+            finally
+            {
+                Mouse.OverrideCursor = null;
+                _exportandoSetorPlanilha = false;
             }
         }
 
