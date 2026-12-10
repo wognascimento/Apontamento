@@ -1,5 +1,6 @@
 using Apontamento.DataBase;
 using Apontamento.DataBase.Model;
+using Apontamento.Views.Producao;
 using Dapper;
 using System;
 using System.Collections.Generic;
@@ -18,6 +19,38 @@ namespace Apontamento.Views.Projetos
     public partial class CadastroFuncionarioProjetos : UserControl
     {
         private readonly string _departamento;
+        private bool _abrindoTurno;
+
+        private async void OnDefinirTurno(object sender, RoutedEventArgs e)
+        {
+            if (_abrindoTurno) return;
+            try
+            {
+                if (!dgFuncionarios.CommitEdit()) return;
+                var selecionados = dgFuncionarios.SelectedItems.OfType<FuncionarioProjetosModel>().ToArray();
+                if (selecionados.Length == 0)
+                {
+                    MessageBox.Show("Selecione um ou mais funcionarios.", "Turno");
+                    return;
+                }
+                if (selecionados.Any(f => !f.cod_func.HasValue))
+                    throw new InvalidOperationException("Selecione funcionarios com codigo cadastrado.");
+                _abrindoTurno = true;
+                var codigos = selecionados.Select(f => f.cod_func!.Value).Distinct().ToArray();
+                using var db = DbConnectionFactory.Create();
+                var funcionarios = (await db.QueryAsync<FuncionarioModel>(
+                    "SELECT codfun, nome_apelido FROM ht.funcionarios WHERE codfun = ANY(@codigos)",
+                    new { codigos })).ToList();
+                var ausentes = codigos.Where(c => !funcionarios.Any(f => f.codfun == c)).ToArray();
+                if (ausentes.Length > 0)
+                    throw new InvalidOperationException("O turno exige cadastro em ht.funcionarios. Codigos nao encontrados: " + string.Join(", ", ausentes));
+                var janela = new TurnoFuncionarioWindow(funcionarios) { Owner = Window.GetWindow(this) };
+                if (janela.ShowDialog() == true)
+                    MessageBox.Show("Turnos gravados para os funcionarios selecionados.", "Turno");
+            }
+            catch (Exception ex) { MessageBox.Show(ex.Message, "Turno"); }
+            finally { _abrindoTurno = false; }
+        }
 
         public CadastroFuncionarioProjetos(string departamento)
         {
@@ -250,20 +283,6 @@ namespace Apontamento.Views.Projetos
                   WHERE departamento = @departamento
                   ORDER BY nome_func;",
                 new { departamento })).ToList();
-
-            var planos = (await db.QueryAsync<DataPlanProjetoModel>(
-                @"SELECT *
-                  FROM ht.tbldataplanprojetos
-                  WHERE codfun = ANY(@codigos)
-                  ORDER BY codfun, dia;",
-                new { codigos = funcionarios.Where(f => f.cod_func.HasValue).Select(f => f.cod_func!.Value).ToArray() }))
-                .GroupBy(p => p.codfun)
-                .ToDictionary(g => g.Key, g => (ICollection<DataPlanProjetoModel>)g.ToList());
-
-            foreach (var funcionario in funcionarios)
-                funcionario.PlanosProjetos = funcionario.cod_func.HasValue && planos.TryGetValue(funcionario.cod_func.Value, out var dataPlan)
-                    ? dataPlan
-                    : new List<DataPlanProjetoModel>();
 
             return new ObservableCollection<FuncionarioProjetosModel>(funcionarios);
         }

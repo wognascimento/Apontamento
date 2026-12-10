@@ -40,6 +40,24 @@ namespace Apontamento.Views.Producao
             }
         }
 
+        private void OnDefinirTurno(object sender, RoutedEventArgs e)
+        {
+            try
+            {
+                if (!funcionariosGrid.CommitEdit()) return;
+                var selecionados = funcionariosGrid.SelectedItems.OfType<FuncionarioModel>().ToList();
+                if (selecionados.Count == 0)
+                {
+                    MessageBox.Show("Selecione um ou mais funcionarios.");
+                    return;
+                }
+                var janela = new TurnoFuncionarioWindow(selecionados) { Owner = Window.GetWindow(this) };
+                if (janela.ShowDialog() == true)
+                    MessageBox.Show("Turnos gravados para os funcionarios selecionados.", "Turno");
+            }
+            catch (Exception ex) { MessageBox.Show(ex.Message, "Turno"); }
+        }
+
         private async void OnCellEditEnded(object sender, GridViewCellEditEndedEventArgs e)
         {
             var columnName = e.Cell?.Column?.UniqueName;

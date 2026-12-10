@@ -16,7 +16,9 @@
     </UserControl.Resources>
 
     <Grid>
-        <telerik:RadGridView ClipboardCopyMode="Cells,Header"
+        <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="*"/></Grid.RowDefinitions>
+        <telerik:RadButton Content="Definir turno" Click="OnDefinirTurno" HorizontalAlignment="Left" Padding="12,6" Margin="4"/>
+        <telerik:RadGridView x:Name="funcionariosGrid" Grid.Row="1" ClipboardCopyMode="Cells,Header"
             Margin="0,0,6,0"
             AutoGenerateColumns="False"
             CanUserDeleteRows="False"

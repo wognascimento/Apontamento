@@ -10,7 +10,13 @@
              Loaded="UserControl_Loaded">
 
     <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+        </Grid.RowDefinitions>
+        <telerik:RadButton Content="Definir turno" Click="OnDefinirTurno" HorizontalAlignment="Left" Padding="12,6" Margin="4"/>
         <telerik:RadGridView ClipboardCopyMode="Cells,Header"
+            Grid.Row="1" SelectionMode="Extended" SelectionUnit="FullRow"
             x:Name="dgFuncionarios"
             AutoGenerateColumns="False"
             CanUserInsertRows="True"
@@ -34,13 +40,6 @@
                 </ContextMenu>
             </telerik:RadGridView.ContextMenu>
 
-            <telerik:RadGridView.ChildTableDefinitions>
-                <telerik:GridViewTableDefinition>
-                    <telerik:GridViewTableDefinition.Relation>
-                        <telerik:PropertyRelation ParentPropertyName="PlanosProjetos" />
-                    </telerik:GridViewTableDefinition.Relation>
-                </telerik:GridViewTableDefinition>
-            </telerik:RadGridView.ChildTableDefinitions>
 
             <telerik:RadGridView.Columns>
                 <telerik:GridViewComboBoxColumn
@@ -56,25 +55,6 @@
                 <telerik:GridViewDataColumn Header="Termino Ferias" DataMemberBinding="{Binding termino_ferias}" DataFormatString="{}{0:dd/MM/yyyy}"/>
             </telerik:RadGridView.Columns>
 
-            <telerik:RadGridView.HierarchyChildTemplate>
-                <DataTemplate>
-                    <telerik:RadGridView ClipboardCopyMode="Cells,Header"
-                        AutoGenerateColumns="False"
-                        CanUserInsertRows="False"
-                        CanUserDeleteRows="False"
-                        CanUserResizeColumns="True"
-                        IsReadOnly="False"
-                        ItemsSource="{Binding PlanosProjetos}"
-                        RowValidated="FirstLevelNestedGrid_RowValidated"
-                        RowValidating="FirstLevelNestedGrid_RowValidating"
-                        ShowGroupPanel="False">
-                        <telerik:RadGridView.Columns>
-                            <telerik:GridViewDataColumn Header="Dia" DataMemberBinding="{Binding dia}" IsReadOnly="True"/>
-                            <telerik:GridViewDataColumn Header="Hora Minima" DataMemberBinding="{Binding hora_minima}" DataFormatString="{}{0:N2}"/>
-                        </telerik:RadGridView.Columns>
-                    </telerik:RadGridView>
-                </DataTemplate>
-            </telerik:RadGridView.HierarchyChildTemplate>
         </telerik:RadGridView>
     </Grid>
 </UserControl>

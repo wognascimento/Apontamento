@@ -1,0 +1,36 @@
+<Window x:Class="Apontamento.Views.Producao.TurnoFuncionarioWindow"
+ xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+ xmlns:telerik="http://schemas.telerik.com/2008/xaml/presentation"
+ Title="Definir turno" Width="1040" Height="540" MinWidth="720" MinHeight="440"
+ WindowStartupLocation="CenterOwner" ShowInTaskbar="False" Loaded="OnLoaded" Closing="OnClosing" Language="pt-BR">
+<Grid Margin="12" x:Name="conteudo">
+<Grid.RowDefinitions><RowDefinition Height="90"/><RowDefinition Height="*"/><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
+<ScrollViewer VerticalScrollBarVisibility="Auto"><TextBlock x:Name="funcionarios" TextWrapping="Wrap"/></ScrollViewer>
+<telerik:RadGridView x:Name="diasGrid" Grid.Row="1" AutoGenerateColumns="False" CanUserInsertRows="False" CanUserDeleteRows="False"
+ CanUserSortColumns="False" IsFilteringAllowed="False" CanUserReorderColumns="False" ShowGroupPanel="False">
+<telerik:RadGridView.Columns><telerik:GridViewCheckBoxColumn Header="Aplicar" DataMemberBinding="{Binding Aplicar, Mode=TwoWay}" AutoSelectOnEdit="True" Width="65"/>
+<telerik:GridViewDataColumn Header="Dia" DataMemberBinding="{Binding Dia}" IsReadOnly="True" Width="160"/>
+<telerik:GridViewDataColumn Header="Entrada" Width="140" IsReadOnly="True">
+<telerik:GridViewDataColumn.CellTemplate><DataTemplate>
+<telerik:RadTimePicker SelectedValue="{Binding Entrada, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" IsEnabled="{Binding Trabalha}" />
+</DataTemplate></telerik:GridViewDataColumn.CellTemplate></telerik:GridViewDataColumn>
+<telerik:GridViewDataColumn Header="Saída almoço" Width="140" IsReadOnly="True">
+<telerik:GridViewDataColumn.CellTemplate><DataTemplate>
+<telerik:RadTimePicker SelectedValue="{Binding SaidaAlmoco, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" IsEnabled="{Binding Trabalha}" />
+</DataTemplate></telerik:GridViewDataColumn.CellTemplate></telerik:GridViewDataColumn>
+<telerik:GridViewDataColumn Header="Retorno almoço" Width="140" IsReadOnly="True">
+<telerik:GridViewDataColumn.CellTemplate><DataTemplate>
+<telerik:RadTimePicker SelectedValue="{Binding EntradaAlmoco, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" IsEnabled="{Binding Trabalha}" />
+</DataTemplate></telerik:GridViewDataColumn.CellTemplate></telerik:GridViewDataColumn>
+<telerik:GridViewDataColumn Header="Saída" Width="140" IsReadOnly="True">
+<telerik:GridViewDataColumn.CellTemplate><DataTemplate>
+<telerik:RadTimePicker SelectedValue="{Binding Saida, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" IsEnabled="{Binding Trabalha}" LostKeyboardFocus="OnSaidaConcluida" />
+</DataTemplate></telerik:GridViewDataColumn.CellTemplate></telerik:GridViewDataColumn>
+<telerik:GridViewCheckBoxColumn Header="Folga" DataMemberBinding="{Binding Folga, Mode=TwoWay}" AutoSelectOnEdit="True" Width="65"/>
+<telerik:GridViewDataColumn Header="Horas padrão" DataMemberBinding="{Binding Horas}" IsReadOnly="True" DataFormatString="{}{0:N2}" Width="100"/></telerik:RadGridView.Columns></telerik:RadGridView>
+<TextBlock x:Name="status" Grid.Row="2" TextWrapping="Wrap" Margin="0,8"/>
+<StackPanel Grid.Row="3" Orientation="Horizontal" HorizontalAlignment="Right">
+<telerik:RadButton Content="Aplicar aos selecionados" Click="OnSalvar" Padding="12,6" Margin="0,0,8,0"/>
+<telerik:RadButton Content="Cancelar" Click="OnCancelar" Padding="12,6"/>
+</StackPanel>
+</Grid></Window>
