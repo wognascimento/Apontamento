@@ -100,10 +100,7 @@ public partial class TurnoFuncionarioWindow : Window
                 {
                     foreach (var destino in dias.Where(d => !d.Folga && !ReferenceEquals(d, origem)))
                     {
-                        destino.Entrada = origem.Entrada;
-                        destino.SaidaAlmoco = origem.SaidaAlmoco;
-                        destino.EntradaAlmoco = origem.EntradaAlmoco;
-                        destino.Saida = origem.Saida;
+                        destino.CopiarHorarios(origem);
                         destino.Aplicar = true;
                         turnosConferidos[destino.Dia] = Assinatura(destino);
                     }

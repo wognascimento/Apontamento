@@ -1,0 +1,90 @@
+<UserControl x:Class="Apontamento.Views.Producao.EscalaSemanal"
+ xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+ xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+ xmlns:t="http://schemas.telerik.com/2008/xaml/presentation" Language="pt-BR" Loaded="Iniciar">
+ <UserControl.Resources>
+  <Style TargetType="t:RadButton"><Setter Property="Padding" Value="9,5"/><Setter Property="Margin" Value="2"/></Style>
+  <DataTemplate x:Key="Celula">
+   <Border Background="{Binding Cor}" Padding="4" ToolTip="{Binding Situacao}">
+    <StackPanel><TextBlock Text="{Binding Texto}" HorizontalAlignment="Center"/>
+     <TextBlock Text="{Binding Situacao}" HorizontalAlignment="Center" FontSize="11"/>
+    </StackPanel>
+   </Border>
+  </DataTemplate>
+ </UserControl.Resources>
+ <DockPanel Margin="6" x:Name="Painel">
+  <WrapPanel DockPanel.Dock="Top">
+   <t:RadButton Content="Anterior" Click="Anterior"/>
+   <t:RadComboBox x:Name="Periodo" Width="300" Margin="2" SelectionChanged="MudouSemana"/>
+   <t:RadButton Content="Próxima" Click="Proxima"/>
+   <t:RadButton Content="Atualizar" Click="Atualizar"/>
+   <TextBlock Text="Situação diária" VerticalAlignment="Center" Margin="12,0,4,0"/>
+   <t:RadComboBox x:Name="Filtro" Width="145" Margin="2" SelectionChanged="Filtrar"/>
+   <t:RadButton Content="Excel" Click="Excel"/>
+  </WrapPanel>
+  <WrapPanel DockPanel.Dock="Top">
+   <t:RadButton Content="Editar escala" Click="Acao" Tag="Editar"/>
+   <t:RadButton Content="Aplicar turno padrão" Click="Acao" Tag="Padrão"/>
+   <t:RadButton Content="Copiar semana anterior" Click="Acao" Tag="Copiar"/>
+   <t:RadButton Content="Fechar semana" Click="Acao" Tag="Fechar"/>
+   <t:RadButton Content="Reabrir" Click="Acao" Tag="Reabrir"/>
+  </WrapPanel>
+  <TextBlock DockPanel.Dock="Top" x:Name="Resumo" Margin="4,6" TextWrapping="Wrap"/>
+  <t:RadGridView DockPanel.Dock="Bottom" x:Name="Detalhes" Height="218" RowHeight="23" AutoGenerateColumns="False"
+   IsReadOnly="True" ShowGroupPanel="False" IsFilteringAllowed="False" CanUserDeleteRows="False">
+   <t:RadGridView.Columns>
+    <t:GridViewDataColumn Header="Data" DataMemberBinding="{Binding Data}" DataFormatString="{}{0:ddd dd/MM}"/>
+    <t:GridViewDataColumn Header="Tipo" DataMemberBinding="{Binding Tipo}"/>
+    <t:GridViewDataColumn Header="Entrada" DataMemberBinding="{Binding Entrada}"/>
+    <t:GridViewDataColumn Header="Saída almoço" DataMemberBinding="{Binding SaidaAlmoco}"/>
+    <t:GridViewDataColumn Header="Retorno" DataMemberBinding="{Binding EntradaAlmoco}"/>
+    <t:GridViewDataColumn Header="Saída" DataMemberBinding="{Binding Saida}"/>
+    <t:GridViewDataColumn Header="Normais" DataMemberBinding="{Binding Normais}" DataFormatString="{}{0:N2}"/>
+    <t:GridViewDataColumn Header="Extras" DataMemberBinding="{Binding Extras}" DataFormatString="{}{0:N2}"/>
+    <t:GridViewDataColumn Header="Previstas" DataMemberBinding="{Binding Previstas}" DataFormatString="{}{0:N2}"/>
+    <t:GridViewDataColumn Header="Apontadas" DataMemberBinding="{Binding Apontadas}" DataFormatString="{}{0:N2}"/>
+    <t:GridViewDataColumn Header="Falta" DataMemberBinding="{Binding Falta}" DataFormatString="{}{0:N2}"/>
+    <t:GridViewDataColumn Header="Excesso" DataMemberBinding="{Binding Excesso}" DataFormatString="{}{0:N2}"/>
+    <t:GridViewDataColumn Header="Situação" DataMemberBinding="{Binding Situacao}"/>
+    <t:GridViewDataColumn Header="Alterado por" DataMemberBinding="{Binding Autor}"/>
+    <t:GridViewDataColumn Header="Revisão" DataMemberBinding="{Binding Revisao}"/>
+   </t:RadGridView.Columns>
+  </t:RadGridView>
+  <t:RadGridView x:Name="Grid" AutoGenerateColumns="False" IsReadOnly="True" SelectionMode="Extended"
+    SelectionChanged="Detalhar" MouseDoubleClick="DuploClique" FrozenColumnCount="1" RowHeight="44"
+    CanUserDeleteRows="False" ShowGroupPanel="False">
+   <t:RadGridView.Columns>
+    <t:GridViewDataColumn Header="Funcionário" DataMemberBinding="{Binding Nome}" Width="180"/>
+    <t:GridViewDataColumn Header="Escala" DataMemberBinding="{Binding Estado}"/>
+    <t:GridViewDataColumn UniqueName="Dia0" IsFilterable="False" IsSortable="False" Width="108">
+     <t:GridViewDataColumn.CellTemplate><DataTemplate><ContentControl Content="{Binding Dias[0]}" ContentTemplate="{StaticResource Celula}"/></DataTemplate></t:GridViewDataColumn.CellTemplate>
+    </t:GridViewDataColumn>
+    <t:GridViewDataColumn UniqueName="Dia1" IsFilterable="False" IsSortable="False" Width="108">
+     <t:GridViewDataColumn.CellTemplate><DataTemplate><ContentControl Content="{Binding Dias[1]}" ContentTemplate="{StaticResource Celula}"/></DataTemplate></t:GridViewDataColumn.CellTemplate>
+    </t:GridViewDataColumn>
+    <t:GridViewDataColumn UniqueName="Dia2" IsFilterable="False" IsSortable="False" Width="108">
+     <t:GridViewDataColumn.CellTemplate><DataTemplate><ContentControl Content="{Binding Dias[2]}" ContentTemplate="{StaticResource Celula}"/></DataTemplate></t:GridViewDataColumn.CellTemplate>
+    </t:GridViewDataColumn>
+    <t:GridViewDataColumn UniqueName="Dia3" IsFilterable="False" IsSortable="False" Width="108">
+     <t:GridViewDataColumn.CellTemplate><DataTemplate><ContentControl Content="{Binding Dias[3]}" ContentTemplate="{StaticResource Celula}"/></DataTemplate></t:GridViewDataColumn.CellTemplate>
+    </t:GridViewDataColumn>
+    <t:GridViewDataColumn UniqueName="Dia4" IsFilterable="False" IsSortable="False" Width="108">
+     <t:GridViewDataColumn.CellTemplate><DataTemplate><ContentControl Content="{Binding Dias[4]}" ContentTemplate="{StaticResource Celula}"/></DataTemplate></t:GridViewDataColumn.CellTemplate>
+    </t:GridViewDataColumn>
+    <t:GridViewDataColumn UniqueName="Dia5" IsFilterable="False" IsSortable="False" Width="108">
+     <t:GridViewDataColumn.CellTemplate><DataTemplate><ContentControl Content="{Binding Dias[5]}" ContentTemplate="{StaticResource Celula}"/></DataTemplate></t:GridViewDataColumn.CellTemplate>
+    </t:GridViewDataColumn>
+    <t:GridViewDataColumn UniqueName="Dia6" IsFilterable="False" IsSortable="False" Width="108">
+     <t:GridViewDataColumn.CellTemplate><DataTemplate><ContentControl Content="{Binding Dias[6]}" ContentTemplate="{StaticResource Celula}"/></DataTemplate></t:GridViewDataColumn.CellTemplate>
+    </t:GridViewDataColumn>
+    <t:GridViewDataColumn Header="Normais" DataMemberBinding="{Binding Normais}" DataFormatString="{}{0:N2}"/>
+    <t:GridViewDataColumn Header="Extras" DataMemberBinding="{Binding Extras}" DataFormatString="{}{0:N2}"/>
+    <t:GridViewDataColumn Header="Apontadas" DataMemberBinding="{Binding Apontadas}" DataFormatString="{}{0:N2}"/>
+    <t:GridViewDataColumn Header="Falta até hoje" DataMemberBinding="{Binding Falta}" DataFormatString="{}{0:N2}"/>
+    <t:GridViewDataColumn Header="Setor" DataMemberBinding="{Binding Setor}"/>
+    <t:GridViewDataColumn Header="Subsetor" DataMemberBinding="{Binding Subsetor}"/>
+    <t:GridViewDataColumn Header="Código" DataMemberBinding="{Binding Codigo}"/>
+   </t:RadGridView.Columns>
+  </t:RadGridView>
+ </DockPanel>
+</UserControl>

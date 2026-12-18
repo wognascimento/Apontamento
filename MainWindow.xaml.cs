@@ -74,7 +74,7 @@ namespace Apontamento
             return filePath;
         }
 
-        private string ExportDataTableToExcelAndOpen(DataTable dataTable, string fileName)
+        internal string ExportDataTableToExcelAndOpen(DataTable dataTable, string fileName)
         {
             var filePath = GetImpressosPath(fileName);
 
@@ -239,22 +239,36 @@ namespace Apontamento
             adicionarFilho(new ApontamentoProjetos("ARTES"), "APONTAMENTO ARTES", "ApontamentoArtes");
         }
 
-        private async void OnFuroProducaoClick(object sender, RoutedEventArgs e)
+        private async void OnFuroProducaoClick(object sender, RoutedEventArgs e) =>
+            await ExportarPendencias("PCP", "CONSULTA_FURO.xlsx");
+
+        private async void OnApontamentoProjetosFuroClick(object sender, RoutedEventArgs e) =>
+            await ExportarPendencias("PROJETOS", "CONSULTA_FURO_PROJETOS.xlsx");
+
+        private async void OnApontamentoArtesFuroClick(object sender, RoutedEventArgs e) =>
+            await ExportarPendencias("ARTES", "CONSULTA_FURO_ARTES.xlsx");
+
+        private async Task ExportarPendencias(string area, string arquivo)
         {
             try
             {
-                Application.Current.Dispatcher.Invoke(() => { Mouse.OverrideCursor = Cursors.Wait; });
-
-                var data = await QueryDataTableAsync(@"SELECT * FROM ht.qry_ht_furo_geral;");
-                ExportDataTableToExcelAndOpen(data, "CONSULTA_FURO.xlsx");
-
-                Application.Current.Dispatcher.Invoke(() => { Mouse.OverrideCursor = null; });
+                Mouse.OverrideCursor = Cursors.Wait;
+                using var dados = await EscalaDados.Pendencias(area);
+                if (dados.Rows.Count == 0)
+                {
+                    MessageBox.Show(this, "Nenhuma pendência encontrada até hoje.", "Pendências - " + area);
+                    return;
+                }
+                ExportDataTableToExcelAndOpen(dados, arquivo);
             }
-            catch (Exception ex)
-            {
-                Application.Current.Dispatcher.Invoke(() => { Mouse.OverrideCursor = null; });
-                MessageBox.Show(ex.Message);
-            }
+            catch (Exception ex) { MessageBox.Show(this, ex.Message, "Pendências - " + area); }
+            finally { Mouse.OverrideCursor = null; }
+        }
+
+        private void AbrirEscala(object sender, RoutedEventArgs e)
+        {
+            var area = (string)((FrameworkElement)sender).Tag;
+            adicionarFilho(new EscalaSemanal(area), "ESCALA SEMANAL " + area, "Escala" + area);
         }
 
         private void OnControleFuncionarioPCP(object sender, RoutedEventArgs e)
@@ -288,65 +302,6 @@ namespace Apontamento
 
         }
 
-        private async void OnApontamentoProjetosFuroClick(object sender, RoutedEventArgs e)
-        {
-            try
-            {
-                Application.Current.Dispatcher.Invoke(() => { Mouse.OverrideCursor = Cursors.Wait; });
-
-                var data = await QueryDataTableAsync(
-                    @"SELECT
-                        f.departamento,
-                        q.codfun,
-                        f.nome_func,
-                        q.data,
-                        q.hora_minima AS minima,
-                        q.hora_trabalhada AS trabalhada,
-                        q.verificacao_novo AS furo
-                      FROM ht.qryfurohtprojetos q
-                      JOIN ht.t_funcionario_proj f ON f.cod_func = q.codfun
-                      WHERE f.departamento = 'PROJETOS'
-                      ORDER BY f.departamento, f.nome_func, q.data;");
-                ExportDataTableToExcelAndOpen(data, "CONSULTA_FURO_PROJETOS.xlsx");
-
-                Application.Current.Dispatcher.Invoke(() => { Mouse.OverrideCursor = null; });
-            }
-            catch (Exception ex)
-            {
-                Application.Current.Dispatcher.Invoke(() => { Mouse.OverrideCursor = null; });
-                MessageBox.Show(ex.Message);
-            }
-        }
-
-        private async void OnApontamentoArtesFuroClick(object sender, RoutedEventArgs e)
-        {
-            try
-            {
-                Application.Current.Dispatcher.Invoke(() => { Mouse.OverrideCursor = Cursors.Wait; });
-
-                var data = await QueryDataTableAsync(
-                    @"SELECT
-                        f.departamento,
-                        q.codfun,
-                        f.nome_func,
-                        q.data,
-                        q.hora_minima AS minima,
-                        q.hora_trabalhada AS trabalhada,
-                        q.verificacao_novo AS furo
-                      FROM ht.qryfurohtprojetos q
-                      JOIN ht.t_funcionario_proj f ON f.cod_func = q.codfun
-                      WHERE f.departamento = 'ARTES'
-                      ORDER BY f.departamento, f.nome_func, q.data;");
-                ExportDataTableToExcelAndOpen(data, "CONSULTA_FURO_ARTES.xlsx");
-
-                Application.Current.Dispatcher.Invoke(() => { Mouse.OverrideCursor = null; });
-            }
-            catch (Exception ex)
-            {
-                Application.Current.Dispatcher.Invoke(() => { Mouse.OverrideCursor = null; });
-                MessageBox.Show(ex.Message);
-            }
-        }
 
         private void OnApontamentoCadastroFuncionarioProjetosClick(object sender, RoutedEventArgs e)
         {

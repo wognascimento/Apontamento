@@ -33,6 +33,14 @@ public sealed class TurnoDia : INotifyPropertyChanged
     public DateTime? Saida { get => saida; set { saida = value; Atualizar(); } }
     public double? Horas { get { try { return Calcular(); } catch (InvalidOperationException) { return null; } } }
     public TurnoDia(string dia) { Dia = dia; }
+    public void CopiarHorarios(TurnoDia origem)
+    {
+        if (Folga || origem.Folga || ReferenceEquals(this, origem)) return;
+        Entrada = origem.Entrada;
+        SaidaAlmoco = origem.SaidaAlmoco;
+        EntradaAlmoco = origem.EntradaAlmoco;
+        Saida = origem.Saida;
+    }
     public double Calcular()
     {
         if (Folga) return 0;

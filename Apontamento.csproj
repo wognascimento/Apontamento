@@ -7,9 +7,9 @@
     <UseWPF>true</UseWPF>
     <Nullable>enable</Nullable>
     <ApplicationIcon>icones\logo.ico</ApplicationIcon>
-    <Version>2.0.0.10</Version>
-    <AssemblyVersion>2.0.0.10</AssemblyVersion>
-    <FileVersion>2.0.0.10</FileVersion>
+    <Version>2.0.0.11</Version>
+    <AssemblyVersion>2.0.0.11</AssemblyVersion>
+    <FileVersion>2.0.0.11</FileVersion>
   </PropertyGroup>
   <ItemGroup>
     <None Remove="icones\configuracao-de-dados-windows-metro-16.png" />
@@ -71,4 +71,9 @@
 	</Target>
 
 
+  <ItemGroup>
+    <EmbeddedResource Include="Views\Producao\EscalaSemanal.sql" LogicalName="EscalaSemanal.sql" />
+    <Compile Remove="Tests\**\*.cs" />
+    <InternalsVisibleTo Include="EscalaTests" />
+  </ItemGroup>
 </Project>

@@ -22,6 +22,7 @@
             VerticalAlignment="Center">
 
             <telerik:RadMenuItem Header="Produção">
+                <telerik:RadMenuItem Header="Escala Semanal" Tag="PCP" Click="AbrirEscala"/>
                 <telerik:RadMenuItem x:Name="DigitarProducao" Header="Apontar">
                     <telerik:RadMenuItem Header="Funcionário" Click="OnDigitarApontamentoProducaoFuncionarioClick"/>
                     <telerik:RadMenuItem Header="Semana" Click="OnDigitarApontamentoProducaoSemanaClick"/>
@@ -47,6 +48,7 @@
 
 
             <telerik:RadMenuItem Header="Projetos">
+                <telerik:RadMenuItem Header="Escala Semanal" Tag="PROJETOS" Click="AbrirEscala"/>
                 <telerik:RadMenuItem Header="Cadastro Funcionário" Click="OnApontamentoCadastroFuncionarioProjetosClick"/>
                 <telerik:RadMenuItem Header="Cadastro Funcionário MEI" Click="OnApontamentoCadastroFuncionarioMeiClick"/>
                 <telerik:RadMenuItem x:Name="DigitarProjetos" Header="Apontar" Click="OnDigitarApontamentoProjetosClick"/>
@@ -62,6 +64,7 @@
             
 
             <telerik:RadMenuItem Header="Artes">
+                <telerik:RadMenuItem Header="Escala Semanal" Tag="ARTES" Click="AbrirEscala"/>
                 <telerik:RadMenuItem Header="Cadastro Funcionário" Click="OnApontamentoCadastroFuncionarioArtesClick"/>
                 <telerik:RadMenuItem Header="Cadastro Funcionário MEI" Click="OnApontamentoCadastroFuncionarioMeiArtesClick"/>
                 <telerik:RadMenuItem x:Name="DigitarArtes" Header="Apontar" Click="OnDigitarApontamentoArtesClick"/>

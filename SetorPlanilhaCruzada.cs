@@ -11,7 +11,10 @@ internal static class SetorPlanilhaCruzada
         WITH base AS (
             SELECT g.descricao_servico, g.planilha, g.cliente_os, g.tipo_os,
                    a.quantidadehorastrabalhadas AS ht, a.num_os, a.data,
-                   f.setor, f.nome_apelido, s.semana
+                   concat_ws(' - ', NULLIF(btrim(f.setor), ''),
+                       CASE WHEN upper(btrim(f.sub_setor)) = upper(btrim(f.setor)) THEN NULL
+                            ELSE NULLIF(btrim(f.sub_setor), '') END) AS setor,
+                   f.nome_apelido, s.semana
             FROM ht.ht a
             JOIN producao.tbl_barcodes b ON b.barcode = a.barcode
             JOIN ht.funcionarios f ON f.codfun = b.codigo
@@ -21,7 +24,7 @@ internal static class SetorPlanilhaCruzada
               AND f.setor <> 'DIARISTA'
             GROUP BY g.descricao_servico, g.planilha, g.cliente_os, g.tipo_os,
                      a.quantidadehorastrabalhadas, a.num_os, a.data,
-                     f.setor, f.nome_apelido, s.semana, f.local_galpao
+                     f.setor, f.sub_setor, f.nome_apelido, s.semana, f.local_galpao
         )
         """;
     internal const string Consulta = Base + """
